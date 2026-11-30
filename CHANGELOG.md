@@ -1,5 +1,57 @@
 # Changelog
 
+## 26113026 — 2026-11-30
+
+### ⚠️ Hardware platform change (breaking)
+
+- This release targets **ESP32-S3-WROOM-1 N8R2** (8 MB flash + 2 MB PSRAM) only.
+- The ESP32-WROOM-32E (4 MB) build is retired. The pin map and the 8 MB partition table differ,
+  and online OTA does not check the chip model — **do not let 32E boards upgrade to these assets**.
+- First S3 release; bench validation in progress, not yet validated on production hardware.
+
+### ESP32 controller
+
+- Single build environment `[env:esp32s3]`; 8 MB layout from `partitions_8mb.csv`
+  (NVS 0x9000, otadata 0xE000, two 2 MB app slots, 3.9 MB LittleFS at 0x410000).
+- GPIO map rewritten for the S3 module (see `docs/S3迁移方案.md` §3).
+- Status LED on GPIO42; function key GPIO2; factory reset GPIO35 (hold 5 s).
+- Logs over native USB CDC (GPIO19/20), mirrored to UART0 (GPIO43/44).
+- Removed the old serial-TFT backend: `default_ota.csv`, `lib/espSoftwareSerial`,
+  `lib/ghostl` and the screen protocol are gone.
+
+### Display (new)
+
+- 4.0" 480×320 ST7796S SPI LCD with XPT2046 resistive touch, driven by LVGL.
+- Panel auto-detected at boot via `RDDID` (`00 77 96`); a missing panel boots headless
+  (web UI + AP still available) instead of hanging in TFT init / watchdog reset.
+- LVGL skeleton: top bar, 5-tab bar, status page (online / issues / production / power / feed /
+  uptime), language toggle and toasts; the other four tabs are placeholders in this build.
+- Screen brightness / sleep / language / theme live in NVS `ui/*`; editable on the screen and
+  (super admin) from the web. Screen and web language/theme stay independent.
+
+### Power and protection
+
+- Bus power switch is now active-LOW (AO3400 N-MOS on GPIO40).
+- Over-current protection moved from SGM2593 `nFAULT` to INA226 polling: 4.0 A default,
+  200 ms debounce, adjustable from the web (super admin);
+  `GET /api/power` reports `oc_mA` / `oc_ok`.
+- Calibration-connector detect on GPIO8: calibration refuses to start when the connector is not
+  seated and aborts when it is unplugged.
+- Calibration limits on GPIO36 (0°) / GPIO37 (90°).
+
+### Web
+
+- New `panel.html` (screen diagnostics + service operations) and `settings.html`.
+- New endpoints: `GET /api/panel`, `POST /api/panel/settings`, `POST /api/power/oc`.
+- Server-side language packs `data/lang/zh.txt` / `en.txt`.
+- Web permission matrix refreshed (`docs/Web权限矩阵.md`).
+
+### Feeder
+
+- Unchanged: 26111603 (`DDF_26111603_APP.hex`), re-uploaded as required by the release rules.
+  - power-on servo stagger by address / ChipID;
+  - RETRACT then PWM off.
+
 ## 26111606 — 2026-11-16
 
 ### ESP32 controller
