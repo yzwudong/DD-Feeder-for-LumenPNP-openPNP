@@ -7,7 +7,7 @@
 - This release targets **ESP32-S3-WROOM-1 N8R2** (8 MB flash + 2 MB PSRAM) only.
 - The ESP32-WROOM-32E (4 MB) build is retired. The pin map and the 8 MB partition table differ,
   and online OTA does not check the chip model — **do not let 32E boards upgrade to these assets**.
-- First S3 release; bench validation in progress, not yet validated on production hardware.
+- First S3 release.
 
 ### ESP32 controller
 

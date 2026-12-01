@@ -5,38 +5,31 @@ DD Feeder Controller / DD 飞达控制器
 
 ## Firmware / 固件
 
-Current release / 当前版本：
+**最新版本见 [Releases → latest](https://github.com/yzwudong/DD-Feeder-for-LumenPNP-openPNP/releases/latest)。**  
+**See [Releases → latest](https://github.com/yzwudong/DD-Feeder-for-LumenPNP-openPNP/releases/latest) for the current version.**
 
-| Device / 设备 | Version / 版本 | File / 文件 |
+| 组件 | 资产 | 用途 |
 |---|---|---|
-| ESP32 controller / 控制器 | 26111605 | [`firmware/esp32/DDFC_26111605_OTA.bin`](firmware/esp32/DDFC_26111605_OTA.bin) |
-| ESP32 web pages / 页面 | 202611166b7821f1 | [`firmware/esp32/DDFC_202611166b7821f1_FS.bin`](firmware/esp32/DDFC_202611166b7821f1_FS.bin) |
-| Feeder / 飞达 | 26111603 | [`firmware/feeder/DDF_26111603_APP.hex`](firmware/feeder/DDF_26111603_APP.hex) |
+| ESP32-S3 控制器 | `DDFC_<ver>_OTA.bin` | 在线 / 本地 OTA（日常升级） |
+| ESP32-S3 页面 | `DDFC_<fsver>_FS.bin` | 页面 OTA |
+| ESP32-S3 整片 | `DDFC_<ver>_FULL.bin` | 首次烧录 / 救砖（**会清空 NVS**） |
+| 飞达 | `DDF_<fver>_APP.hex` | 485 IAP / STC-ISP（在线升级） |
+| 飞达 整片 | `DDF_<fver>_FULL.hex` | STC-ISP 首次烧录 |
 
-ESP32 升级需要同时更新 **OTA app** 和 **FS 页面**。  
-ESP32 upgrade requires **both** the OTA app and the FS image.
+控制器与页面要一起升级；只升 OTA 不升 FS，页面仍是旧版。  
+Upgrade the controller **and** the FS image together.
 
-Feeder 使用 STC-ISP / 485 IAP 升级 APP。  
-The feeder APP is programmed by STC-ISP or 485 IAP.
+## Hardware / 硬件
+
+- ESP32-S3-WROOM-1 N8R2 — 8 MB flash + 2 MB PSRAM
+- 4.0" 480×320 ST7796S SPI LCD + XPT2046 resistive touch（LVGL）
+- 24 V input; 12 V bus via LMR33630; INA226 power monitor（over-current 4 A default）
+- RS-485: UART2, TX GPIO15 / RX GPIO16 / DE GPIO4；上位机 UART1 GPIO17/18
+- 8 MB partitions: NVS 0x9000, app0/app1 2 MB, LittleFS 3.9 MB @ 0x410000
+
+> 旧的 ESP32-WROOM-32E（4 MB）固件仅作存档，不再更新。  
+> The older ESP32-WROOM-32E (4 MB) firmware is kept for reference only and is no longer updated.
 
 ## Changelog / 更新记录
 
 See [CHANGELOG.md](CHANGELOG.md).
-
-## SHA-256
-
-```text
-6d6c1d354414dbee61bb540abbec9e58d0122bb0b36120dcfe2134aedd54e1d3  DDFC_202611166b7821f1_FS.bin
-ebbb7b03231e7f23c2ab3a76127858725f12dab5df1cacddb180f4b91dab7200  DDFC_26111606_OTA.bin
-0e2894d875d1aebdcd89c59374c7417daeafcf0aa87e0e94c9fa9927f7514ef0  DDF_26111603_APP.hex
-```
-
-## Hardware notes / 硬件说明
-
-- ESP32-WROOM-32E, 4 MB flash
-- 485 bus power switch: GPIO21
-- nFAULT: GPIO13
-- Calibration limits: GPIO32 / GPIO33
-- Service key: GPIO14 (short = 485 power, double = rescan)
-- Factory reset: GPIO34, hold 5 s
-- Buzzer: GPIO25
