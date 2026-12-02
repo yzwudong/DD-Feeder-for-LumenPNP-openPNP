@@ -1,5 +1,11 @@
 # Changelog
 
+## 26120248 — 2026-12-02
+
+### ESP32 controller
+
+- Bug fix.
+
 ## 26113026 — 2026-11-30
 
 ### ⚠️ Hardware platform change (breaking)
